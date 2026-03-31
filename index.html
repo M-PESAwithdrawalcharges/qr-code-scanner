@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <!-- ─── Meta ─────────────────────────────────────────────────────────── -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <title>QR Scanner Pro</title>
+  <meta name="description" content="Fast, beautiful QR code scanner. Scan live with your camera or upload an image. No ads, no tracking, works offline." />
+  <meta name="keywords" content="QR scanner, QR code reader, barcode scanner, PWA" />
+  <meta name="author" content="QR Scanner Pro" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- ─── Theme & Color ─────────────────────────────────────────────────── -->
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="background-color" content="#0f172a" />
+  <meta name="color-scheme" content="dark" />
+
+  <!-- ─── PWA / Mobile ─────────────────────────────────────────────────── -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QR Scanner" />
+  <meta name="application-name" content="QR Scanner Pro" />
+  <meta name="msapplication-TileColor" content="#6366f1" />
+  <meta name="msapplication-TileImage" content="icons/icon-144x144.png" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- ─── Open Graph ───────────────────────────────────────────────────── -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="QR Scanner Pro" />
+  <meta property="og:description" content="Scan QR codes instantly with your camera or from an image file." />
+  <meta property="og:image" content="icons/icon-512x512.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+
+  <!-- ─── Twitter Card ─────────────────────────────────────────────────── -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="QR Scanner Pro" />
+  <meta name="twitter:description" content="Scan QR codes instantly with your camera or from an image file." />
+  <meta name="twitter:image" content="icons/icon-512x512.png" />
+
+  <!-- ─── Icons ────────────────────────────────────────────────────────── -->
+  <link rel="icon" type="image/png" sizes="48x48"  href="icons/icon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="72x72"  href="icons/icon-72x72.png" />
+  <link rel="icon" type="image/png" sizes="96x96"  href="icons/icon-96x96.png" />
+  <link rel="icon" type="image/png" sizes="144x144" href="icons/icon-144x144.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png" />
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" sizes="48x48"  href="icons/icon-48x48.png" />
+  <link rel="apple-touch-icon" sizes="72x72"  href="icons/icon-72x72.png" />
+  <link rel="apple-touch-icon" sizes="96x96"  href="icons/icon-96x96.png" />
+  <link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144x144.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512x512.png" />
+
+  <!-- ─── Manifest ─────────────────────────────────────────────────────── -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- ─── Preload Critical Fonts ───────────────────────────────────────── -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <!-- ─── Page Styles ──────────────────────────────────────────────────── -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      min-height: 100dvh;
+      background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: env(safe-area-inset-top, 16px) env(safe-area-inset-right, 16px) env(safe-area-inset-bottom, 16px) env(safe-area-inset-left, 16px);
+      overflow-x: hidden;
+    }
+
+    /* Subtle background noise texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 640px;
+      padding: 24px 16px 40px;
+    }
+
+    /* ── Top Bar ── */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+    }
+
+    .brand-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: linear-gradient(to right, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .install-btn {
+      display: none; /* Shown only when install prompt fires */
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.4);
+      border-radius: 20px;
+      color: #818cf8;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .install-btn:hover { background: rgba(99,102,241,0.25); }
+
+    /* ── Scanner Card ── */
+    .scanner-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 28px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      box-shadow:
+        0 0 0 1px rgba(99,102,241,0.1),
+        0 24px 48px -12px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    /* ── Update Banner ── */
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 12px;
+      font-size: 0.82rem;
+      color: #a5b4fc;
+    }
+    .update-banner button {
+      padding: 4px 12px;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ── Footer ── */
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #475569;
+      letter-spacing: 0.02em;
+    }
+    footer a { color: #6366f1; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<main>
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="app-brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          <line x1="14" y1="14" x2="14" y2="14"/><line x1="17" y1="14" x2="17" y2="14"/><line x1="20" y1="14" x2="20" y2="14"/>
+          <line x1="14" y1="17" x2="14" y2="17"/><line x1="17" y1="17" x2="20" y2="20"/>
+        </svg>
+      </div>
+      <span class="brand-name">QR Scanner Pro</span>
+    </div>
+    <button id="install-btn" class="install-btn" aria-label="Install app">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Install
+    </button>
+  </header>
+
+  <!-- Update available banner -->
+  <div id="update-banner" class="update-banner" role="alert">
+    <span>🎉 Update available</span>
+    <button id="update-btn">Refresh</button>
+  </div>
+
+  <!-- Scanner Card (contains the provided QR scanner component) -->
+  <div class="scanner-card">
+
+    <!-- ════════════════════════════════════════════
+         PROVIDED QR SCANNER COMPONENT (unchanged)
+         ════════════════════════════════════════════ -->
+    <div id="premium-qr-scanner-app">
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+
+        #premium-qr-scanner-app {
+          --primary-color: #6366f1;
+          --primary-hover: #4f46e5;
+          --bg-glass: rgba(255,255,255,0.1);
+          --bg-glass-heavy: rgba(255,255,255,0.2);
+          --text-color: #f8fafc;
+          --overlay-color: rgba(0,0,0,0.7);
+
+          font-family: 'Outfit', sans-serif;
+          max-width: 600px;
+          margin: 0 auto;
+          padding: 0;
+          background: transparent;
+          border-radius: 0;
+          box-shadow: none;
+          color: var(--text-color);
+          position: relative;
+          overflow: hidden;
+          border: none;
+        }
+
+        #premium-qr-scanner-app .scanner-header { text-align: center; margin-bottom: 25px; }
+        #premium-qr-scanner-app h2 {
+          margin: 0;
+          font-size: 1.8rem;
+          font-weight: 600;
+          background: linear-gradient(to right, #818cf8, #c084fc);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        #premium-qr-scanner-app .tab-container {
+          display: flex;
+          background: var(--bg-glass);
+          border-radius: 12px;
+          padding: 5px;
+          margin-bottom: 25px;
+        }
+        #premium-qr-scanner-app .tab-btn {
+          flex: 1; padding: 10px; border: none; background: transparent;
+          color: #94a3b8; cursor: pointer; font-weight: 500; transition: all .3s;
+          border-radius: 8px; font-family: 'Outfit', sans-serif;
+        }
+        #premium-qr-scanner-app .tab-btn.active {
+          background: var(--bg-glass-heavy); color: #fff;
+          box-shadow: 0 4px 6px -1px rgba(0,0,0,.1);
+        }
+        #premium-qr-scanner-app .scanner-viewport {
+          width: 100%; aspect-ratio: 1/1; background: #000; border-radius: 16px;
+          overflow: hidden; position: relative; border: 2px solid rgba(99,102,241,.3);
+        }
+        #premium-qr-scanner-app #reader { width: 100% !important; height: 100% !important; border: none !important; }
+        #premium-qr-scanner-app .file-upload-container {
+          display: none; flex-direction: column; align-items: center;
+          justify-content: center; height: 100%; padding: 20px; text-align: center;
+        }
+        #premium-qr-scanner-app .file-upload-label {
+          cursor: pointer; padding: 40px; border: 2px dashed rgba(255,255,255,.2);
+          border-radius: 16px; width: 80%; transition: all .3s;
+        }
+        #premium-qr-scanner-app .file-upload-label:hover { border-color: var(--primary-color); background: var(--bg-glass); }
+        #premium-qr-scanner-app .file-input { display: none; }
+        #premium-qr-scanner-app .result-container {
+          margin-top: 25px; padding: 20px; background: var(--bg-glass);
+          border-radius: 16px; display: none; animation: slideUp .4s ease-out;
+        }
+        @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        #premium-qr-scanner-app .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        #premium-qr-scanner-app .result-text {
+          word-break: break-all; background: rgba(0,0,0,.3); padding: 15px;
+          border-radius: 8px; font-family: monospace; font-size: .9rem;
+          max-height: 150px; overflow-y: auto;
+        }
+        #premium-qr-scanner-app .btn {
+          background: var(--primary-color); color: white; border: none;
+          padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 500;
+          transition: all .3s; font-family: 'Outfit', sans-serif;
+        }
+        #premium-qr-scanner-app .btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        #premium-qr-scanner-app .action-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        #premium-qr-scanner-app .status-indicator { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: #94a3b8; margin-top: 10px; }
+        #premium-qr-scanner-app .dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
+        #premium-qr-scanner-app .dot.active { background: #10b981; box-shadow: 0 0 8px #10b981; }
+      </style>
+
+      <div class="scanner-header">
+        <h2>Scan QR Code</h2>
+        <div class="status-indicator">
+          <div id="status-dot" class="dot"></div>
+          <span id="status-text">Camera Standby</span>
+        </div>
+      </div>
+
+      <div class="tab-container">
+        <button id="camera-tab" class="tab-btn active">Live Camera</button>
+        <button id="file-tab" class="tab-btn">Upload Image</button>
+      </div>
+
+      <div class="scanner-viewport">
+        <div id="reader"></div>
+        <div id="file-uploader" class="file-upload-container">
+          <label for="qr-input" class="file-upload-label">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:15px;opacity:.6;">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <p>Click or drag image here</p>
+            <input type="file" id="qr-input" class="file-input" accept="image/*" />
+          </label>
+        </div>
+      </div>
+
+      <div id="result-area" class="result-container">
+        <div class="result-header">
+          <span style="font-weight:600;color:#818cf8;">Scan Success</span>
+          <button id="copy-btn" class="btn" style="padding:5px 12px;font-size:.8rem;">Copy</button>
+        </div>
+        <div id="result-content" class="result-text"></div>
+        <div class="action-buttons">
+          <button id="reset-btn" class="btn" style="background:var(--bg-glass-heavy);width:100%;">Scan Next</button>
+        </div>
+      </div>
+    </div>
+    <!-- ════════════════════════════════════════════
+         END SCANNER COMPONENT
+         ════════════════════════════════════════════ -->
+
+  </div><!-- /.scanner-card -->
+
+  <footer>
+    QR Scanner Pro &nbsp;·&nbsp; Works Offline &nbsp;·&nbsp;
+    <a href="manifest.json">Manifest</a>
+  </footer>
+</main>
+
+<!-- ─── QR Scanning Library ──────────────────────────────────────────────── -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<!-- ─── Scanner Logic ────────────────────────────────────────────────────── -->
+<script>
+(function () {
+  const html5QrCode = new Html5Qrcode("reader");
+  const cameraTab    = document.getElementById('camera-tab');
+  const fileTab      = document.getElementById('file-tab');
+  const fileUploader = document.getElementById('file-uploader');
+  const readerDiv    = document.getElementById('reader');
+  const qrInput      = document.getElementById('qr-input');
+  const resultArea   = document.getElementById('result-area');
+  const resultContent= document.getElementById('result-content');
+  const resetBtn     = document.getElementById('reset-btn');
+  const copyBtn      = document.getElementById('copy-btn');
+  const statusDot    = document.getElementById('status-dot');
+  const statusText   = document.getElementById('status-text');
+
+  let isCameraActive = false;
+  const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+  async function startCamera() {
+    try {
+      await html5QrCode.start(
+        { facingMode: "environment" },
+        config,
+        (decodedText) => onScanSuccess(decodedText),
+        () => {} // Silence per-frame errors
+      );
+      isCameraActive = true;
+      statusDot.classList.add('active');
+      statusText.textContent = "Camera Active";
+    } catch (err) {
+      console.error("Camera Error:", err);
+      statusText.textContent = "Camera Access Denied";
+    }
+  }
+
+  async function stopCamera() {
+    if (isCameraActive) {
+      await html5QrCode.stop();
+      isCameraActive = false;
+      statusDot.classList.remove('active');
+      statusText.textContent = "Camera Standby";
+    }
+  }
+
+  function onScanSuccess(decodedText) {
+    stopCamera();
+    resultContent.textContent = decodedText;
+    resultArea.style.display = 'block';
+    if (window.navigator.vibrate) navigator.vibrate(100);
+  }
+
+  // ── Tab switching ──
+  cameraTab.addEventListener('click', () => {
+    cameraTab.classList.add('active');
+    fileTab.classList.remove('active');
+    fileUploader.style.display = 'none';
+    readerDiv.style.display = 'block';
+    startCamera();
+  });
+
+  fileTab.addEventListener('click', () => {
+    fileTab.classList.add('active');
+    cameraTab.classList.remove('active');
+    fileUploader.style.display = 'flex';
+    readerDiv.style.display = 'none';
+    stopCamera();
+  });
+
+  // ── File upload ──
+  qrInput.addEventListener('change', async (e) => {
+    if (!e.target.files.length) return;
+    try {
+      const decodedText = await html5QrCode.scanFile(e.target.files[0], true);
+      onScanSuccess(decodedText);
+    } catch {
+      alert("No QR code found in this image.");
+    }
+  });
+
+  // ── Reset ──
+  resetBtn.addEventListener('click', () => {
+    resultArea.style.display = 'none';
+    qrInput.value = '';
+    if (cameraTab.classList.contains('active')) startCamera();
+  });
+
+  // ── Copy ──
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(resultContent.textContent).then(() => {
+      const orig = copyBtn.textContent;
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => (copyBtn.textContent = orig), 2000);
+    });
+  });
+
+  // ── Handle ?mode= shortcut ──
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('mode') === 'file') {
+    fileTab.click();
+  } else {
+    startCamera();
+  }
+})();
+</script>
+
+<!-- ─── Service Worker Registration ─────────────────────────────────────── -->
+<script>
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+
+  let newWorker;
+
+  navigator.serviceWorker.register('/sw.js').then((reg) => {
+    console.log('[App] SW registered, scope:', reg.scope);
+
+    // Detect update available
+    reg.addEventListener('updatefound', () => {
+      newWorker = reg.installing;
+      newWorker.addEventListener('statechange', () => {
+        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+          document.getElementById('update-banner').style.display = 'flex';
+        }
+      });
+    });
+  }).catch((err) => console.error('[App] SW registration failed:', err));
+
+  // Update button
+  document.getElementById('update-btn').addEventListener('click', () => {
+    if (newWorker) {
+      newWorker.postMessage({ action: 'skipWaiting' });
+    }
+  });
+
+  // Reload after skip waiting
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!refreshing) { refreshing = true; window.location.reload(); }
+  });
+})();
+</script>
+
+<!-- ─── Install Prompt (A2HS) ────────────────────────────────────────────── -->
+<script>
+(function () {
+  let deferredPrompt;
+  const installBtn = document.getElementById('install-btn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'flex';
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log('[App] Install outcome:', outcome);
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installBtn.style.display = 'none';
+    deferredPrompt = null;
+    console.log('[App] PWA installed successfully');
+  });
+})();
+</script>
+
+</body>
+</html>
